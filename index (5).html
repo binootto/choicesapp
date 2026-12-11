@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>choices-app — Terminal Docs, Histórico, Modernização e Instalação</title>
+  <style>
+    :root {
+      --bg-outer: #0b0e13;
+      --win-bg: #14171d;
+      --win-bar: #1e232c;
+      --panel-bg: #181c24;
+      --panel-alt: #12151b;
+      --border: #2a313d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --green: #32d74b;
+      --green-soft: rgba(50, 215, 75, 0.12);
+      --yellow: #ffd60a;
+      --yellow-soft: rgba(255, 214, 10, 0.12);
+      --red: #ff453a;
+      --cyan: #64d2ff;
+      --radius-win: 12px;
+      --radius-card: 8px;
+      --mono: "SF Mono", "JetBrains Mono", "Fira Code", Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #171d26 0%, var(--bg-outer) 58%);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.65;
+      padding: 2rem 1rem 4rem;
+    }
+
+    .terminal-window {
+      max-width: 960px;
+      margin: 0 auto;
+      background: var(--win-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-win);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65);
+      overflow: hidden;
+    }
+
+    .titlebar {
+      background: var(--win-bar);
+      border-bottom: 1px solid var(--border);
+      padding: 0.75rem 1.1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .traffic-lights {
+      display: flex;
+      align-items: center;
+      gap: 0.48rem;
+      flex-shrink: 0;
+    }
+
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .dot.red { background: var(--red); }
+    .dot.yellow { background: var(--yellow); }
+    .dot.green { background: var(--green); }
+
+    .win-title {
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      color: var(--muted);
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .win-status {
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      color: var(--green);
+      background: var(--green-soft);
+      border: 1px solid rgba(50, 215, 75, 0.28);
+      padding: 0.16rem 0.55rem;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .terminal-body {
+      padding: 1.75rem 1.5rem 2.25rem;
+    }
+
+    .hero {
+      background: var(--panel-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      padding: 1.35rem 1.4rem;
+      margin-bottom: 1.35rem;
+    }
+
+    .prompt-line {
+      font-family: var(--mono);
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 0.65rem;
+    }
+
+    .prompt-user { color: var(--green); font-weight: 600; }
+    .prompt-path { color: var(--cyan); }
+    .prompt-cmd { color: var(--text); }
+
+    h1 {
+      font-family: var(--mono);
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 0.45rem;
+      letter-spacing: -0.02em;
+    }
+
+    .hero-desc {
+      color: var(--muted);
+      font-size: 0.96rem;
+      margin-bottom: 1rem;
+    }
+
+    a {
+      color: var(--cyan);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    .repo-bar {
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      padding: 0.8rem 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      font-family: var(--mono);
+      font-size: 0.84rem;
+    }
+
+    .warn-tag {
+      color: var(--yellow);
+      background: var(--yellow-soft);
+      border: 1px solid rgba(255, 214, 10, 0.3);
+      padding: 0.18rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.74rem;
+    }
+
+    .cli-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1.35rem;
+    }
+
+    .cli-nav a {
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      color: var(--text);
+      background: var(--panel-bg);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 0.42rem 0.75rem;
+      transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+    }
+
+    .cli-nav a:hover {
+      border-color: var(--green);
+      color: var(--green);
+      background: var(--green-soft);
+      text-decoration: none;
+    }
+
+    .filter-bar {
+      background: var(--panel-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      padding: 0.75rem 1rem;
+      margin-bottom: 1.35rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .filter-input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex: 1 1 280px;
+      font-family: var(--mono);
+      font-size: 0.84rem;
+    }
+
+    .filter-input {
+      width: 100%;
+      background: var(--panel-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.45rem 0.7rem;
+      font-family: var(--mono);
+      font-size: 0.83rem;
+      outline: none;
+    }
+
+    .filter-input:focus {
+      border-color: var(--green);
+    }
+
+    .filter-meta {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    section {
+      background: var(--panel-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      padding: 1.35rem 1.4rem;
+      margin-bottom: 1.35rem;
+    }
+
+    section.hidden-match {
+      display: none;
+    }
+
+    .sec-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.5rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.7rem;
+      margin-bottom: 1rem;
+    }
+
+    h2 {
+      font-family: var(--mono);
+      font-size: 1.08rem;
+      font-weight: 600;
+      color: var(--green);
+    }
+
+    .sec-tag {
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    h3 {
+      font-family: var(--mono);
+      font-size: 0.94rem;
+      color: var(--cyan);
+      margin: 1.05rem 0 0.55rem;
+    }
+
+    p {
+      color: var(--muted);
+      font-size: 0.94rem;
+      margin-bottom: 0.8rem;
+    }
+
+    p:last-child {
+      margin-bottom: 0;
+    }
+
+    ul, ol {
+      padding-left: 1.3rem;
+      color: var(--text);
+    }
+
+    li {
+      margin-bottom: 0.65rem;
+      font-size: 0.94rem;
+    }
+
+    li strong {
+      color: var(--text);
+    }
+
+    li .detail {
+      display: block;
+      color: var(--muted);
+      font-size: 0.89rem;
+      margin-top: 0.18rem;
+    }
+
+    code {
+      font-family: var(--mono);
+      font-size: 0.85em;
+      color: var(--cyan);
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      padding: 0.12rem 0.38rem;
+      border-radius: 5px;
+    }
+
+    .code-block {
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin: 0.65rem 0 0.9rem;
+      overflow: hidden;
+    }
+
+    .code-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.38rem 0.75rem;
+      background: #171b23;
+      border-bottom: 1px solid var(--border);
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    .copy-btn {
+      background: var(--panel-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 0.2rem 0.55rem;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      cursor: pointer;
+      transition: border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .copy-btn:hover {
+      border-color: var(--green);
+      color: var(--green);
+    }
+
+    pre {
+      background: transparent;
+      border: none;
+      padding: 0.85rem 1rem;
+      overflow-x: auto;
+      margin: 0;
+    }
+
+    pre code {
+      background: transparent;
+      border: none;
+      padding: 0;
+      color: var(--green);
+      font-size: 0.84rem;
+      line-height: 1.55;
+    }
+
+    .note {
+      border-left: 3px solid var(--yellow);
+      background: var(--yellow-soft);
+      padding: 0.85rem 1rem;
+      border-radius: 0 7px 7px 0;
+      margin-top: 0.9rem;
+      font-size: 0.89rem;
+      color: var(--text);
+    }
+
+    .checklist-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      margin-bottom: 0.85rem;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .reset-btn {
+      background: var(--panel-alt);
+      color: var(--yellow);
+      border: 1px solid rgba(255, 214, 10, 0.35);
+      border-radius: 6px;
+      padding: 0.28rem 0.65rem;
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      cursor: pointer;
+    }
+
+    .reset-btn:hover {
+      background: var(--yellow-soft);
+    }
+
+    .checklist {
+      list-style: none;
+      padding-left: 0;
+    }
+
+    .checklist li {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.6rem;
+      font-family: var(--mono);
+      font-size: 0.85rem;
+    }
+
+    .checklist input[type="checkbox"] {
+      margin-top: 0.25rem;
+      accent-color: var(--green);
+      cursor: pointer;
+    }
+
+    .checklist label.done {
+      color: var(--green);
+      text-decoration: line-through;
+      opacity: 0.85;
+    }
+
+    .term-footer {
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      padding-top: 1.1rem;
+      margin-top: 0.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .cursor {
+      display: inline-block;
+      width: 8px;
+      height: 14px;
+      background: var(--green);
+      vertical-align: middle;
+      margin-left: 4px;
+      animation: blink 1.1s steps(2, start) infinite;
+    }
+
+    @keyframes blink {
+      to { opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+  <main class="terminal-window">
+    <div class="titlebar">
+      <div class="traffic-lights" aria-hidden="true">
+        <span class="dot red"></span>
+        <span class="dot yellow"></span>
+        <span class="dot green"></span>
+      </div>
+      <div class="win-title">matheus@choices-app: ~/projects/choices-app — zsh</div>
+      <div class="win-status">● legacy (may 2019)</div>
+    </div>
+
+    <div class="terminal-body">
+      <header class="hero">
+        <div class="prompt-line">
+          <span class="prompt-user">matheus@mac</span>:<span class="prompt-path">~/choices-app</span>$ <span class="prompt-cmd">cat README-docs.md</span>
+        </div>
+        <h1>choices-app — Documentação, Histórico, Modernização e Instalação</h1>
+        <p class="hero-desc">
+          O projeto <a href="https://github.com/Binotto/choices-app" target="_blank" rel="noopener noreferrer">choices-app</a>
+          é um projeto antigo (desenvolvido entre 16 e 31 de maio de 2019) que precisa de melhorias de modernização, atualização de dependências e revisão estrutural.
+        </p>
+        <div class="repo-bar">
+          <div>
+            <span style="color: var(--muted);">repo:</span>
+            <a href="https://github.com/Binotto/choices-app" target="_blank" rel="noopener noreferrer">https://github.com/Binotto/choices-app</a>
+          </div>
+          <span class="warn-tag">PROJETO ANTIGO · PRECISA DE MELHORIAS</span>
+        </div>
+      </header>
+
+      <nav class="cli-nav" aria-label="Atalhos das seções">
+        <a href="#desenvolvido">$ ./o-que-foi-feito</a>
+        <a href="#historico-detalhado">$ ./historico-128-commits</a>
+        <a href="#estudos">$ ./estudos-realizados</a>
+        <a href="#modernizacao">$ ./plano-modernizacao</a>
+        <a href="#diagnostico">$ ./diagnostico</a>
+        <a href="#instalacao">$ ./instalacao</a>
+        <a href="#checklist">$ ./verificacao</a>
+      </nav>
+
+      <div class="filter-bar" role="search">
+        <div class="filter-input-wrap">
+          <span class="prompt-user">grep</span>
+          <input
+            type="search"
+            id="sectionFilter"
+            class="filter-input"
+            placeholder="Filtrar seções (ex.: heroku, express, node-sass, modal, fase, nvm)..."
+            aria-label="Filtrar seções por palavra-chave"
+          />
+        </div>
+        <div class="filter-meta" id="filterCount">7 seções exibidas</div>
+      </div>
+
+      <section id="desenvolvido">
+        <div class="sec-head">
+          <h2>01. O Que Foi Desenvolvido no choices-app</h2>
+          <span class="sec-tag">128 commits · 16–31 mai 2019</span>
+        </div>
+        <p>
+          O <strong>choices-app</strong> (<a href="https://github.com/Binotto/choices-app" target="_blank" rel="noopener noreferrer">github.com/Binotto/choices-app</a>)
+          foi construído como um aplicativo de escolhas e decisões (<em>Indecision App</em>), evoluindo de scripts iniciais em JSX/Babel para uma aplicação empacotada em produção com servidor Express e deploy no Heroku.
+        </p>
+        <ul>
+          <li>
+            <strong>Funcionalidade central de escolhas (<em>Indecision App</em>)</strong>
+            <span class="detail">Cadastro de opções via formulário (<code>AddOption</code>) com validação e limite de entrada, listagem (<code>Options</code> e <code>Option</code>), sorteio aleatório de uma escolha (<code>Picking an Option</code>), exibição do resultado em janela modal (<code>react-modal</code>) e remoção de itens individuais.</span>
+          </li>
+          <li>
+            <strong>Persistência de dados local</strong>
+            <span class="detail">Rotinas para salvar e carregar opções e valores de contador entre recarregamentos da página.</span>
+          </li>
+          <li>
+            <strong>Interface, identidade visual e responsividade</strong>
+            <span class="detail">Componentes <code>Header</code>, <code>Action</code>, <code>Options</code>, <code>Option</code>, <code>AddOption</code> e <code>Footer</code>, variáveis de tema, <code>normalize.css</code>, estilização de fonte, subtítulo e footer, ícone do site, atualização de links de ícones no <code>index.html</code> e considerações para mobile.</span>
+          </li>
+          <li>
+            <strong>Build de produção, servidor Express e deploy</strong>
+            <span class="detail">Configuração do Webpack para ambiente de produção (script recebendo <code>env</code> no <code>package.json</code>, <code>module.exports</code> convertido para arrow function e extração de CSS em arquivos separados via <code>mini-css-extract-plugin</code>), servidor web em Express e deploy no Heroku.</span>
+          </li>
+        </ul>
+      </section>
+
+      <section id="historico-detalhado">
+        <div class="sec-head">
+          <h2>02. Detalhes Históricos por Etapa (16 a 31 de Maio de 2019)</h2>
+          <span class="sec-tag">linha do tempo · 128 commits</span>
+        </div>
+        <p>
+          A evolução do repositório aconteceu em camadas incrementais ao longo de 16 dias, registrando cada avanço técnico e experimental:
+        </p>
+        <ul>
+          <li>
+            <strong>16–18/05/2019 — Base ES6, JSX e primeiros protótipos</strong>
+            <span class="detail">Criação do repositório (<code>Init commit</code>), testes iniciais com React, React-DOM e Babel, sintaxe JSX, expressões, renderização condicional, <code>const</code> e <code>let</code>, arrow functions (partes I e II), eventos e atributos, data binding manual, formulários/inputs e criação de <code>counter-example.js</code>.</span>
+          </li>
+          <li>
+            <strong>19–20/05/2019 — Lógica de escolhas, classes ES6 e componentes</strong>
+            <span class="detail">Arrays em JSX, sorteio de opção (<code>Picking an Option</code>), <em>Visibility Toggle</em>, ES6 Classes (partes I e II), criação de <code>jsx.indecision.js</code>, criação e aninhamento de componentes React, <code>props</code>, eventos e métodos, <em>method binding</em>, estado nos exemplos de Contador e VisibilityToggle, além de variações de <code>setState</code>.</span>
+          </li>
+          <li>
+            <strong>21–22/05/2019 — Estado completo, componentes funcionais e persistência</strong>
+            <span class="detail">Estado principal do <em>Indecision</em> (partes I e II), conversão de <code>Header</code>, <code>Options</code>, <code>Option</code> e <code>Action</code> para <em>stateless functional components</em>, remoção de classes anotadas, <code>defaultProps</code>, retorno de objeto em arrow functions, remoção de opções individuais, <em>lifecycle methods</em> e persistência de opções e contagem.</span>
+          </li>
+          <li>
+            <strong>23–28/05/2019 — Webpack, módulos ES6, Babel e componentização em arquivos</strong>
+            <span class="detail">Configuração de <code>live-server</code> e Babel, instalação e configuração do Webpack (etapas I, II e III), <code>import</code>/<code>export</code> e <em>default exports</em>, biblioteca <code>validator</code>, testes de importação de <code>validator</code> e React/React-DOM, <code>babel-core</code>/<code>babel-loader</code> (versão <code>7.1.1</code>), <code>.babelrc</code>, <code>.gitignore</code>, <em>source maps</em>, <code>webpack-dev-server</code>, separação dos componentes em arquivos próprios (<code>IndecisionApp</code>, <code>Header</code>, <code>Action</code>, <code>Options</code>, <code>Option</code>, <code>AddOption</code>) e <code>babel-plugin-transform-class-properties</code> com propriedades de classe ES6.</span>
+          </li>
+          <li>
+            <strong>29–30/05/2019 — Filhos de componentes, React-Modal, CSS/SCSS e estilos</strong>
+            <span class="detail">Exemplos de passagem de filhos (<code>props.children</code>), instalação e configuração do <code>react-modal</code>, refatoração de outros componentes funcionais, configuração de <code>style-loader</code>, <code>css-loader</code>, <code>sass-loader</code> e <code>node-sass</code> no Webpack, <code>normalize.css</code>, variáveis de tema, criação do <code>Footer</code> e estilização de <code>Header</code>, lista de opções, itens, modal, footer e ajustes mobile.</span>
+          </li>
+          <li>
+            <strong>31/05/2019 — Polimento final, build de produção, Express e Heroku</strong>
+            <span class="detail">Ícone do site, limite de entrada no <code>AddOption</code>, ajuste de links de ícones no <code>index.html</code>, estilos de fonte, subtítulo e footer, conversão do <code>module.exports</code> do <code>webpack.config.js</code> para arrow function, script em <code>package.json</code> recebendo <code>env</code> para produção, extração de CSS com <code>mini-css-extract-plugin</code>, servidor web com Express e deploy no Heroku.</span>
+          </li>
+        </ul>
+      </section>
+
+      <section id="estudos">
+        <div class="sec-head">
+          <h2>03. Estudos Realizados Durante o Projeto</h2>
+          <span class="sec-tag">laboratório prático · es6 · react · build</span>
+        </div>
+        <p>
+          Além do aplicativo principal, o histórico registra uma sequência de estudos práticos sobre JavaScript moderno, React e ferramentas de build da época:
+        </p>
+        <ul>
+          <li>
+            <strong>Fundamentos de JavaScript (ES6+)</strong>
+            <span class="detail">Uso de <code>const</code> e <code>let</code>, arrow functions (incluindo retorno implícito de object literals), classes ES6, <em>method binding</em>, <em>ES6 class properties</em> (<code>babel-plugin-transform-class-properties</code>) e módulos ES6 (<code>import</code>/<code>export</code> nomeados e <code>default</code>).</span>
+          </li>
+          <li>
+            <strong>Fundamentos e arquitetura em React</strong>
+            <span class="detail">JSX, expressões, renderização condicional, arrays em JSX, eventos, atributos, <em>data binding</em> manual, criação e aninhamento de componentes, <code>props</code>, <code>defaultProps</code>, <code>props.children</code>, <code>react-modal</code>, <code>state</code>, variações de <code>setState</code>, métodos de ciclo de vida e conversão de classes para <em>stateless functional components</em>.</span>
+          </li>
+          <li>
+            <strong>Exemplos paralelos e testes de conceitos</strong>
+            <span class="detail">Arquivos e experimentos como <code>counter-example.js</code> / <em>Counter App</em> (com estado e persistência de contagem), <em>Visibility Toggle</em> e testes isolados de <code>import</code>/<code>export</code> e <code>validator</code>.</span>
+          </li>
+          <li>
+            <strong>Transpilação, empacotamento e estilos</strong>
+            <span class="detail">Configuração de Babel (<code>babel-core</code>, <code>babel-loader 7.1.1</code>, <code>.babelrc</code>), <code>live-server</code>, <code>.gitignore</code>, Webpack (etapas I–III, <em>source maps</em> e <code>webpack-dev-server</code>) e loaders de estilo (<code>style-loader</code>, <code>css-loader</code>, <code>sass-loader</code> e <code>node-sass</code>).</span>
+          </li>
+        </ul>
+      </section>
+
+      <section id="modernizacao">
+        <div class="sec-head">
+          <h2>04. Plano de Modernização (2019 → Atual)</h2>
+          <span class="sec-tag">roteiro de melhorias · projeto legado</span>
+        </div>
+        <p>
+          Por ser um projeto antigo de maio de 2019, o <strong>choices-app</strong> precisa de melhorias organizadas em fases para evitar quebrar o fluxo atual ao atualizar dependências ou reestruturar arquivos:
+        </p>
+        <ol>
+          <li>
+            <strong>Fase 1 — Estabilizar execução inicial e isolar ambiente</strong>
+            <span class="detail">Verificar a versão do Node.js/npm, confirmar os scripts do <code>package.json</code> e validar se o app roda localmente antes de fazer alterações grandes.</span>
+          </li>
+          <li>
+            <strong>Fase 2 — Limpar arquivos de estudo e organizar a estrutura</strong>
+            <span class="detail">Separar ou remover experimentos de aprendizado (como <code>counter-example.js</code>, <em>Visibility Toggle</em> e testes de sintaxe/módulos) para que o código da aplicação fique claro e fácil de manter.</span>
+          </li>
+          <li>
+            <strong>Fase 3 — Atualizar dependências e build de produção</strong>
+            <span class="detail">Substituir ou atualizar pacotes legados (como <code>node-sass</code>, <code>babel-loader 7.1.1</code>, plugins antigos do Babel e configurações de Webpack 4 / <code>mini-css-extract-plugin</code>) e revisar rotas/porta (<code>process.env.PORT</code>) no servidor Express.</span>
+          </li>
+          <li>
+            <strong>Fase 4 — Evoluir experiência, validação e qualidade</strong>
+            <span class="detail">Melhorar feedback visual, validação de opções duplicadas ou vazias, acessibilidade do modal, responsividade e rotinas de verificação/testes.</span>
+          </li>
+        </ol>
+      </section>
+
+      <section id="diagnostico">
+        <div class="sec-head">
+          <h2>05. Diagnóstico Antes de Instalar ou Alterar</h2>
+          <span class="sec-tag">inspeção de ambiente</span>
+        </div>
+        <p>
+          Antes de sair alterando dependências ou rodando comandos às cegas, valide o ambiente local e o conteúdo atual do repositório:
+        </p>
+        <div class="code-block">
+          <div class="code-toolbar">
+            <span>diagnóstico de ambiente e scripts</span>
+            <button type="button" class="copy-btn" data-copy="node -v&#10;npm -v&#10;git status&#10;cat package.json">copiar</button>
+          </div>
+          <pre><code>node -v
+npm -v
+git status
+cat package.json</code></pre>
+        </div>
+        <ul>
+          <li><strong>Se o foco for reproduzir o projeto exatamente como foi feito em 2019:</strong> use uma versão LTS mais antiga do Node.js (via <code>nvm</code>) compatível com os pacotes legados do <code>package.json</code>.</li>
+          <li><strong>Se o foco for modernizar o projeto para o ambiente atual:</strong> atualize dependências incompatíveis, substitua pacotes obsoletos (como <code>node-sass</code>) e valide o <em>bundle</em> e o CSS gerados antes de subir o servidor.</li>
+        </ul>
+      </section>
+
+      <section id="instalacao">
+        <div class="sec-head">
+          <h2>06. Tudo o Que Precisa Ser Feito Para a Instalação Funcionar</h2>
+          <span class="sec-tag">passo a passo · cli</span>
+        </div>
+
+        <h3>Pré-requisitos</h3>
+        <ul>
+          <li><strong>Git</strong> para clonar o repositório <a href="https://github.com/Binotto/choices-app" target="_blank" rel="noopener noreferrer">https://github.com/Binotto/choices-app</a>.</li>
+          <li><strong>Node.js e npm</strong> para instalar pacotes, executar o build do Webpack e iniciar o servidor Express.</li>
+          <li><strong><code>nvm</code> (recomendado para projetos legados)</strong> caso precise alternar rapidamente entre versões do Node.js.</li>
+        </ul>
+
+        <h3>Etapas de instalação e execução</h3>
+        <ol>
+          <li>
+            <strong>Clone o repositório e entre na pasta do projeto</strong>
+            <div class="code-block">
+              <div class="code-toolbar">
+                <span>1. clonar repositório</span>
+                <button type="button" class="copy-btn" data-copy="git clone https://github.com/Binotto/choices-app.git&#10;cd choices-app">copiar</button>
+              </div>
+              <pre><code>git clone https://github.com/Binotto/choices-app.git
+cd choices-app</code></pre>
+            </div>
+          </li>
+          <li>
+            <strong>Confira os scripts definidos no <code>package.json</code></strong>
+            <div class="code-block">
+              <div class="code-toolbar">
+                <span>2. conferir scripts</span>
+                <button type="button" class="copy-btn" data-copy="npm run">copiar</button>
+              </div>
+              <pre><code>npm run</code></pre>
+            </div>
+          </li>
+          <li>
+            <strong>Instale as dependências do projeto</strong>
+            <div class="code-block">
+              <div class="code-toolbar">
+                <span>3. instalar dependências</span>
+                <button type="button" class="copy-btn" data-copy="npm install">copiar</button>
+              </div>
+              <pre><code>npm install</code></pre>
+            </div>
+          </li>
+          <li>
+            <strong>Gere o build de produção (JS + arquivos CSS extraídos)</strong>
+            <div class="code-block">
+              <div class="code-toolbar">
+                <span>4. build de produção</span>
+                <button type="button" class="copy-btn" data-copy="npm run build:prod">copiar</button>
+              </div>
+              <pre><code>npm run build:prod</code></pre>
+            </div>
+          </li>
+          <li>
+            <strong>Inicie o servidor Express e acesse a aplicação no navegador</strong>
+            <div class="code-block">
+              <div class="code-toolbar">
+                <span>5. iniciar servidor</span>
+                <button type="button" class="copy-btn" data-copy="npm start">copiar</button>
+              </div>
+              <pre><code>npm start</code></pre>
+            </div>
+          </li>
+        </ol>
+
+        <div class="note">
+          <strong>Atenção:</strong> Caso <code>npm install</code> ou <code>npm run build:prod</code> apresente erro por versão do Node.js ou dependência antiga de 2019, cole aqui o log do erro ou o <code>package.json</code> para ajustarmos o passo exato.
+        </div>
+      </section>
+
+      <section id="checklist">
+        <div class="sec-head">
+          <h2>07. Checklist de Verificação (Salvo no Navegador)</h2>
+          <span class="sec-tag">localStorage · persistente</span>
+        </div>
+        <div class="checklist-toolbar">
+          <span id="checklistProgress">0 de 6 concluídos</span>
+          <button type="button" class="reset-btn" id="resetChecklist">limpar marcações</button>
+        </div>
+        <ul class="checklist" id="checklistItems">
+          <li>
+            <input type="checkbox" id="c1" data-chk="c1" />
+            <label for="c1">[OK] Repositório <code>choices-app</code> clonado e <code>package.json</code> conferido.</label>
+          </li>
+          <li>
+            <input type="checkbox" id="c2" data-chk="c2" />
+            <label for="c2">[OK] Versão do Node.js compatível e <code>npm install</code> concluído.</label>
+          </li>
+          <li>
+            <input type="checkbox" id="c3" data-chk="c3" />
+            <label for="c3">[OK] Arquivos de estudo/experimento revisados ou separados do app.</label>
+          </li>
+          <li>
+            <input type="checkbox" id="c4" data-chk="c4" />
+            <label for="c4">[OK] Build de produção gerado (JS e CSS) sem falhas críticas.</label>
+          </li>
+          <li>
+            <input type="checkbox" id="c5" data-chk="c5" />
+            <label for="c5">[OK] Servidor Express iniciado e aplicação testada no navegador.</label>
+          </li>
+          <li>
+            <input type="checkbox" id="c6" data-chk="c6" />
+            <label for="c6">[OK] Dependências legadas e melhorias planejadas mapeadas.</label>
+          </li>
+        </ul>
+      </section>
+
+      <footer class="term-footer">
+        <div>
+          <span class="prompt-user">matheus@mac</span>:<span class="prompt-path">~/choices-app</span>$ echo "projeto antigo que precisa de melhorias"<span class="cursor"></span>
+        </div>
+        <div>
+          <a href="https://github.com/Binotto/choices-app" target="_blank" rel="noopener noreferrer">github.com/Binotto/choices-app</a>
+        </div>
+      </footer>
+    </div>
+  </main>
+
+  <script>
+    const filterInput = document.getElementById("sectionFilter");
+    const sections = Array.from(document.querySelectorAll("section"));
+    const filterCount = document.getElementById("filterCount");
+
+    function updateFilter() {
+      const q = filterInput.value.trim().toLowerCase();
+      let visible = 0;
+
+      sections.forEach((sec) => {
+        const text = sec.textContent.toLowerCase();
+        const match = !q || text.includes(q);
+        sec.classList.toggle("hidden-match", !match);
+        if (match) visible += 1;
+      });
+
+      filterCount.textContent = q
+        ? `${visible} de ${sections.length} seções para "${filterInput.value.trim()}"`
+        : `${sections.length} seções exibidas`;
+    }
+
+    filterInput.addEventListener("input", updateFilter);
+
+    document.querySelectorAll(".copy-btn").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const text = btn.getAttribute("data-copy") || "";
+        try {
+          await navigator.clipboard.writeText(text);
+          const prev = btn.textContent;
+          btn.textContent = "copiado!";
+          setTimeout(() => { btn.textContent = prev; }, 1400);
+        } catch {
+          btn.textContent = "erro";
+          setTimeout(() => { btn.textContent = "copiar"; }, 1400);
+        }
+      });
+    });
+
+    const STORAGE_KEY = "choices_app_checklist_v1";
+    const checkboxes = Array.from(document.querySelectorAll('#checklistItems input[type="checkbox"]'));
+    const checklistProgress = document.getElementById("checklistProgress");
+    const resetChecklistBtn = document.getElementById("resetChecklist");
+
+    function loadChecklistState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const saved = raw ? JSON.parse(raw) : {};
+        checkboxes.forEach((box) => {
+          const key = box.getAttribute("data-chk");
+          box.checked = Boolean(saved[key]);
+          syncLabel(box);
+        });
+      } catch {
+        // Ignora falhas de acesso ao localStorage em contextos restritos
+      }
+      updateChecklistProgress();
+    }
+
+    function saveChecklistState() {
+      try {
+        const state = {};
+        checkboxes.forEach((box) => {
+          state[box.getAttribute("data-chk")] = box.checked;
+        });
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch {
+        // Ignora falhas de escrita no localStorage
+      }
+    }
+
+    function syncLabel(box) {
+      const label = document.querySelector(`label[for="${box.id}"]`);
+      if (label) {
+        label.classList.toggle("done", box.checked);
+      }
+    }
+
+    function updateChecklistProgress() {
+      const doneCount = checkboxes.filter((box) => box.checked).length;
+      checklistProgress.textContent = `${doneCount} de ${checkboxes.length} concluídos`;
+    }
+
+    checkboxes.forEach((box) => {
+      box.addEventListener("change", () => {
+        syncLabel(box);
+        saveChecklistState();
+        updateChecklistProgress();
+      });
+    });
+
+    resetChecklistBtn.addEventListener("click", () => {
+      checkboxes.forEach((box) => {
+        box.checked = false;
+        syncLabel(box);
+      });
+      saveChecklistState();
+      updateChecklistProgress();
+    });
+
+    loadChecklistState();
+  </script>
+</body>
+</html>
